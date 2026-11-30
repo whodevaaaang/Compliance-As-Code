@@ -1,0 +1,47 @@
+name: Compliance as Code
+
+on:
+  push:
+    branches: [ main ]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  compliance-check:
+    name: compliance-check
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Run Trivy Compliance Scan
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE":/project \
+            aquasec/trivy:latest config \
+              --misconfig-scanners yaml \
+              --config-check /project/policies \
+              --check-namespaces user \
+              --exit-code 1 \
+              /project/app
+
+      - name: Generate Compliance Report
+        if: always()
+        run: |
+          docker run --rm \
+            -v "$GITHUB_WORKSPACE":/project \
+            aquasec/trivy:latest config \
+              --misconfig-scanners yaml \
+              --config-check /project/policies \
+              --check-namespaces user \
+              --format json \
+              --output /project/compliance-report.json \
+              /project/app
+
+      - name: Upload Compliance Report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: compliance-report
+          path: compliance-report.json
+          if-no-files-found: warn

@@ -1,0 +1,8 @@
+# Step 6 -- paste this over app/config.yaml to simulate the three violations.
+app:
+  name: Compliance Demo Application
+  debug: true
+  logging:
+    enabled: false
+  credentials:
+    api_key: "DUMMY_API_KEY_123456"

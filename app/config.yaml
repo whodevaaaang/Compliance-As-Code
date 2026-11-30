@@ -1,0 +1,7 @@
+app:
+  name: Compliance Demo Application
+  debug: false
+  logging:
+    enabled: true
+  credentials:
+    api_key_env: API_KEY
